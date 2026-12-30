@@ -1,0 +1,1018 @@
+<!doctype html>
+<html lang="hi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Age Calculator — Zindagi Ke Numbers</title>
+    <meta name="description" content="Sirf age nahi — dil ki dhadkan, zindagi ke hafte, chaand, planets par age aur agla birthday countdown. Apni date of birth daalo aur dekho." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f3f5f7;
+        --card: #ffffff;
+        --card-2: #eef1f4;
+        --ink: #14181f;
+        --muted: #5b6572;
+        --line: #dde3e9;
+        --coral: #e63e21;
+        --coral-soft: #fdeae5;
+        --teal: #0e7c7b;
+        --teal-soft: #e2f2f1;
+        --amber: #b97a06;
+        --amber-soft: #fbf0da;
+        --violet: #6544c4;
+        --violet-soft: #ece7fa;
+        --future-dot: #d5dbe2;
+        --shadow: 0 1px 2px rgba(20,24,31,.05), 0 10px 30px -18px rgba(20,24,31,.25);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f1218;
+          --card: #171c25;
+          --card-2: #1e2531;
+          --ink: #eef1f6;
+          --muted: #9aa6b5;
+          --line: #28303e;
+          --coral: #ff6a4d;
+          --coral-soft: #38211c;
+          --teal: #3ec6c2;
+          --teal-soft: #173231;
+          --amber: #f0b84a;
+          --amber-soft: #352a15;
+          --violet: #a78bfa;
+          --violet-soft: #292040;
+          --future-dot: #2c3542;
+          --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px -18px rgba(0,0,0,.7);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Public Sans", system-ui, sans-serif;
+        line-height: 1.55;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px 72px; }
+      h1, h2, h3 { font-family: "Bricolage Grotesque", sans-serif; line-height: 1.08; margin: 0; }
+      .mono { font-family: "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; }
+      button, input, select { font: inherit; min-height: 44px; }
+      button { cursor: pointer; }
+      :focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; border-radius: 6px; }
+
+      /* ---------- Hero ---------- */
+      .hero { padding: 44px 0 8px; display: grid; grid-template-columns: 1.15fr .85fr; gap: 36px; align-items: start; }
+      .hero h1 { font-size: clamp(2.4rem, 6vw, 4.3rem); font-weight: 800; letter-spacing: -.01em; }
+      .hero h1 .hl { color: var(--coral); }
+      .hero .sub { color: var(--muted); font-size: 1.08rem; margin: 18px 0 0; max-width: 34rem; }
+      .hero .sub strong { color: var(--ink); }
+      .tickline {
+        margin-top: 26px; display: inline-flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+        background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+        padding: 12px 16px; box-shadow: var(--shadow);
+      }
+      .tickline .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--coral); align-self: center; animation: pulse 1.6s ease-in-out infinite; }
+      @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1);} 50% { opacity: .45; transform: scale(.8);} }
+      .tickline .num { font-size: 1.35rem; font-weight: 600; }
+      .tickline .lbl { color: var(--muted); font-size: .9rem; }
+
+      .form-card {
+        background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+        padding: 24px; box-shadow: var(--shadow);
+      }
+      .form-card h2 { font-size: 1.35rem; font-weight: 700; margin-bottom: 4px; }
+      .form-card p { color: var(--muted); margin: 0 0 18px; font-size: .95rem; }
+      label.field { display: block; font-weight: 600; font-size: .92rem; margin-bottom: 14px; }
+      label.field span { display: block; margin-bottom: 6px; }
+      label.field small { font-weight: 400; color: var(--muted); }
+      input[type="date"], input[type="time"], input[type="text"] {
+        width: 100%; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px;
+        background: var(--bg); color: var(--ink); font-size: 1rem;
+      }
+      .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .btn {
+        width: 100%; border: 0; border-radius: 14px; padding: 14px 18px;
+        background: var(--coral); color: #fff; font-weight: 700; font-size: 1.05rem;
+        font-family: "Bricolage Grotesque", sans-serif; letter-spacing: .01em;
+        transition: transform .12s ease, filter .12s ease;
+      }
+      .btn:hover { filter: brightness(1.07); }
+      .btn:active { transform: scale(.985); }
+      .btn.ghost { background: var(--card-2); color: var(--ink); border: 1px solid var(--line); }
+      .example-note {
+        margin-top: 14px; font-size: .88rem; color: var(--amber);
+        background: var(--amber-soft); border-radius: 10px; padding: 9px 12px;
+      }
+      .error {
+        margin-top: 14px; font-size: .92rem; color: var(--coral);
+        background: var(--coral-soft); border-radius: 10px; padding: 9px 12px; display: none;
+      }
+      .error.show { display: block; }
+
+      /* ---------- Nav chips ---------- */
+      .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 34px 0 6px; }
+      .chips a {
+        color: var(--ink); text-decoration: none; font-size: .9rem; font-weight: 600;
+        background: var(--card); border: 1px solid var(--line); border-radius: 999px;
+        padding: 9px 15px; min-height: 40px; display: inline-flex; align-items: center;
+      }
+      .chips a:hover { border-color: var(--coral); color: var(--coral); }
+
+      /* ---------- Sections ---------- */
+      section { margin-top: 52px; scroll-margin-top: 20px; }
+      .sec-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 6px; }
+      .sec-head h2 { font-size: clamp(1.6rem, 3.6vw, 2.2rem); font-weight: 800; }
+      .sec-head .tag { font-family: "IBM Plex Mono", monospace; font-size: .8rem; color: var(--muted); }
+      .sec-sub { color: var(--muted); margin: 0 0 20px; max-width: 44rem; }
+      .card {
+        background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+        padding: 24px; box-shadow: var(--shadow);
+      }
+
+      /* Big age */
+      .age-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; align-items: stretch; }
+      .big-age { display: flex; gap: clamp(14px, 4vw, 40px); flex-wrap: wrap; align-items: flex-end; }
+      .big-age .unit .n { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: clamp(3.2rem, 9vw, 5.6rem); line-height: .95; }
+      .big-age .unit .l { color: var(--muted); font-weight: 600; margin-top: 4px; }
+      .big-age .unit.main .n { color: var(--coral); }
+      .age-line { margin-top: 18px; color: var(--muted); font-size: 1.02rem; }
+      .age-line strong { color: var(--ink); }
+      .totals { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 22px; }
+      .total { background: var(--card-2); border-radius: 14px; padding: 13px 15px; }
+      .total .n { font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 1.12rem; word-break: break-all; }
+      .total .l { color: var(--muted); font-size: .85rem; margin-top: 2px; }
+      .total.live .n { color: var(--coral); }
+
+      .ring-card { display: flex; flex-direction: column; align-items: center; text-align: center; justify-content: center; }
+      .ring-wrap { position: relative; width: 168px; height: 168px; }
+      .ring-wrap svg { transform: rotate(-90deg); }
+      .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      .ring-center .pct { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 2rem; line-height: 1; }
+      .ring-center .lbl { color: var(--muted); font-size: .8rem; margin-top: 4px; max-width: 110px; }
+      .ring-card h3 { font-size: 1.1rem; margin: 16px 0 4px; }
+      .ring-card p { color: var(--muted); margin: 0; font-size: .95rem; }
+      .countdown { display: flex; gap: 8px; margin-top: 16px; }
+      .countdown .cd { background: var(--card-2); border-radius: 12px; padding: 8px 0; width: 62px; }
+      .countdown .cd .n { font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 1.25rem; line-height: 1.1; }
+      .countdown .cd .l { color: var(--muted); font-size: .72rem; }
+
+      /* Life weeks */
+      #weeksCanvas { width: 100%; display: block; }
+      .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 18px; font-size: .88rem; color: var(--muted); }
+      .legend span { display: inline-flex; align-items: center; gap: 7px; }
+      .legend i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+      .weeks-stats { display: flex; gap: 26px; flex-wrap: wrap; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+      .weeks-stats .ws .n { font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 1.2rem; }
+      .weeks-stats .ws .l { color: var(--muted); font-size: .85rem; }
+
+      /* Stat cards */
+      .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+      .stat { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px; box-shadow: var(--shadow); }
+      .stat .icon { width: 38px; height: 38px; border-radius: 11px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+      .stat .icon svg { width: 21px; height: 21px; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+      .stat.c1 .icon { background: var(--coral-soft); } .stat.c1 svg { stroke: var(--coral); }
+      .stat.c2 .icon { background: var(--teal-soft); } .stat.c2 svg { stroke: var(--teal); }
+      .stat.c3 .icon { background: var(--amber-soft); } .stat.c3 svg { stroke: var(--amber); }
+      .stat.c4 .icon { background: var(--violet-soft); } .stat.c4 svg { stroke: var(--violet); }
+      .stat .n { font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 1.22rem; line-height: 1.25; word-break: break-word; }
+      .stat .l { font-weight: 600; margin-top: 3px; font-size: .95rem; }
+      .stat .d { color: var(--muted); font-size: .86rem; margin-top: 3px; }
+
+      /* Facts */
+      .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+      .fact { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px; box-shadow: var(--shadow); }
+      .fact .l { color: var(--muted); font-size: .85rem; font-weight: 600; }
+      .fact .v { font-family: "Bricolage Grotesque", sans-serif; font-weight: 700; font-size: 1.45rem; margin-top: 4px; line-height: 1.15; }
+      .fact .d { color: var(--muted); font-size: .9rem; margin-top: 5px; }
+
+      /* Planets */
+      .planet { display: grid; grid-template-columns: 118px 1fr 128px; gap: 14px; align-items: center; padding: 13px 0; border-bottom: 1px solid var(--line); }
+      .planet:last-child { border-bottom: 0; }
+      .planet .name { font-weight: 700; display: flex; align-items: center; gap: 9px; }
+      .planet .ball { width: 16px; height: 16px; border-radius: 50%; flex: none; }
+      .planet .bar { height: 12px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+      .planet .bar i { display: block; height: 100%; border-radius: 999px; transition: width .6s ease; }
+      .planet .age { text-align: right; font-family: "IBM Plex Mono", monospace; font-weight: 600; }
+      .planet .age small { display: block; color: var(--muted); font-weight: 400; font-size: .75rem; }
+
+      /* Milestones */
+      .miles { position: relative; margin: 6px 0 0 8px; padding-left: 26px; }
+      .miles::before { content: ""; position: absolute; left: 6px; top: 8px; bottom: 8px; width: 2px; background: var(--line); }
+      .mile { position: relative; padding: 10px 0; display: flex; gap: 14px; flex-wrap: wrap; align-items: baseline; }
+      .mile::before {
+        content: ""; position: absolute; left: -26px; top: 17px; width: 14px; height: 14px;
+        border-radius: 50%; background: var(--card); border: 3px solid var(--future-dot);
+      }
+      .mile.done::before { background: var(--teal); border-color: var(--teal); }
+      .mile.next::before { background: var(--coral); border-color: var(--coral); box-shadow: 0 0 0 5px var(--coral-soft); }
+      .mile .what { font-weight: 700; font-size: 1.05rem; }
+      .mile .when { color: var(--muted); font-family: "IBM Plex Mono", monospace; font-size: .9rem; }
+      .mile .badge { font-size: .76rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+      .mile.done .badge { background: var(--teal-soft); color: var(--teal); }
+      .mile.next .badge { background: var(--coral-soft); color: var(--coral); }
+      .mile.upcoming .badge { background: var(--card-2); color: var(--muted); }
+      .mile.done .what { color: var(--muted); }
+
+      /* Compare + copy */
+      .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+      .compare-result { font-size: 1.05rem; }
+      .compare-result .big { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: clamp(1.7rem, 4vw, 2.4rem); line-height: 1.15; }
+      .compare-result .big .hl { color: var(--coral); }
+      .compare-result p { color: var(--muted); margin: 10px 0 0; }
+      .copy-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+      .copy-row .btn { width: auto; padding: 13px 22px; }
+      .copied { align-self: center; color: var(--teal); font-weight: 600; font-size: .95rem; display: none; }
+      .copied.show { display: inline; }
+
+      footer { margin-top: 64px; padding-top: 22px; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
+      footer p { margin: 0 0 6px; max-width: 46rem; }
+
+      @media (max-width: 860px) {
+        .hero { grid-template-columns: 1fr; gap: 26px; padding-top: 30px; }
+        .age-grid { grid-template-columns: 1fr; }
+        .stats { grid-template-columns: repeat(2, 1fr); }
+        .facts { grid-template-columns: repeat(2, 1fr); }
+        .compare-grid { grid-template-columns: 1fr; }
+      }
+      @media (max-width: 520px) {
+        .wrap { padding: 0 16px 56px; }
+        .card, .form-card { padding: 19px; }
+        .facts { grid-template-columns: 1fr; }
+        .planet { grid-template-columns: 96px 1fr 104px; gap: 10px; }
+        .countdown .cd { width: 56px; }
+        .row2 { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+
+      <!-- ================= HERO ================= -->
+      <div class="hero">
+        <div>
+          <h1>Tum kitne purane ho — <span class="hl">seconds</span> mein?</h1>
+          <p class="sub">
+            Ye aam wala age calculator nahi hai. Date of birth daalo, aur dekho
+            <strong>dil kitni baar dhadka</strong>, zindagi ke kitne hafte beet gaye,
+            <strong>Mangal grah par tumhari age</strong> kya hai — aur agla birthday
+            kitni door hai, second-by-second.
+          </p>
+          <div class="tickline" aria-live="off">
+            <span class="dot" aria-hidden="true"></span>
+            <span class="num mono" id="heroSeconds">—</span>
+            <span class="lbl" id="heroSecondsLbl">seconds jee chuke ho… aur gin-ti chal rahi hai</span>
+          </div>
+        </div>
+
+        <form class="form-card" id="calcForm" novalidate>
+          <h2>Apni date of birth daalo</h2>
+          <p>Naam aur time optional hain — sirf date se bhi sab chalega.</p>
+          <label class="field">
+            <span>Naam <small>(optional)</small></span>
+            <input type="text" id="nameInput" placeholder="Jaise: Vikas" autocomplete="name" maxlength="40" />
+          </label>
+          <div class="row2">
+            <label class="field">
+              <span>Date of birth</span>
+              <input type="date" id="dobInput" required />
+            </label>
+            <label class="field">
+              <span>Janm ka time <small>(optional)</small></span>
+              <input type="time" id="timeInput" />
+            </label>
+          </div>
+          <label class="field">
+            <span>Kis date par age dekhni hai? <small>(khali chhodo = aaj, live)</small></span>
+            <input type="date" id="onDateInput" />
+          </label>
+          <button class="btn" type="submit">Meri zindagi ke numbers dikhao</button>
+          <div class="example-note" id="exampleNote">
+            Abhi ek <strong>example</strong> (15 August 2000) chal raha hai taaki page zinda lage.
+            Apni date daalte hi sab tumhara ho jayega.
+          </div>
+          <div class="error" id="formError" role="alert"></div>
+        </form>
+      </div>
+
+      <nav class="chips" aria-label="Page ke hisse">
+        <a href="#age">Meri age</a>
+        <a href="#weeks">Zindagi ke hafte</a>
+        <a href="#body">Shareer ke numbers</a>
+        <a href="#facts">Janm wale facts</a>
+        <a href="#planets">Planets par age</a>
+        <a href="#milestones">Milestones</a>
+        <a href="#compare">Kisi se compare karo</a>
+      </nav>
+
+      <!-- ================= AGE ================= -->
+      <section id="age">
+        <div class="sec-head">
+          <h2 id="ageHeading">Tumhari age</h2>
+          <span class="tag" id="ageTag"></span>
+        </div>
+        <p class="sec-sub" id="ageSub"></p>
+        <div class="age-grid">
+          <div class="card">
+            <div class="big-age">
+              <div class="unit main"><div class="n" id="ageYears">–</div><div class="l">saal</div></div>
+              <div class="unit"><div class="n" id="ageMonths">–</div><div class="l">mahine</div></div>
+              <div class="unit"><div class="n" id="ageDays">–</div><div class="l">din</div></div>
+            </div>
+            <p class="age-line" id="ageLine"></p>
+            <div class="totals">
+              <div class="total"><div class="n" id="totDays">–</div><div class="l">kul din</div></div>
+              <div class="total"><div class="n" id="totWeeks">–</div><div class="l">kul hafte</div></div>
+              <div class="total"><div class="n" id="totHours">–</div><div class="l">kul ghante</div></div>
+              <div class="total"><div class="n" id="totMinutes">–</div><div class="l">kul minute</div></div>
+              <div class="total live"><div class="n" id="totSeconds">–</div><div class="l">kul seconds (live gin-ti)</div></div>
+              <div class="total"><div class="n" id="totMonths">–</div><div class="l">kul mahine</div></div>
+            </div>
+          </div>
+
+          <div class="card ring-card">
+            <div class="ring-wrap" role="img" aria-label="Is saal ka progress ring" id="ringWrap">
+              <svg width="168" height="168" viewBox="0 0 168 168">
+                <circle cx="84" cy="84" r="74" fill="none" stroke="var(--card-2)" stroke-width="14" />
+                <circle id="ringArc" cx="84" cy="84" r="74" fill="none" stroke="var(--coral)"
+                        stroke-width="14" stroke-linecap="round"
+                        stroke-dasharray="465" stroke-dashoffset="465" />
+              </svg>
+              <div class="ring-center">
+                <div class="pct" id="ringPct">–%</div>
+                <div class="lbl">is umar ke saal ka hissa beet gaya</div>
+              </div>
+            </div>
+            <h3 id="nextBdayTitle">Agla birthday</h3>
+            <p id="nextBdayText"></p>
+            <div class="countdown" id="countdown">
+              <div class="cd"><div class="n" id="cdD">–</div><div class="l">din</div></div>
+              <div class="cd"><div class="n" id="cdH">–</div><div class="l">ghante</div></div>
+              <div class="cd"><div class="n" id="cdM">–</div><div class="l">minute</div></div>
+              <div class="cd"><div class="n" id="cdS">–</div><div class="l">second</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= LIFE WEEKS ================= -->
+      <section id="weeks">
+        <div class="sec-head">
+          <h2>Zindagi ke hafte, ek nazar mein</h2>
+          <span class="tag">1 dot = 1 hafta · kul 90 saal</span>
+        </div>
+        <p class="sec-sub">
+          Har chhota dot ek hafta hai. Rangeen dots beet chuke hain, halke wale aane wale hain.
+          Thoda sa ajeeb lagta hai na — yahi is page ka sabse sachcha hissa hai.
+        </p>
+        <div class="card">
+          <canvas id="weeksCanvas" role="img" aria-label="90 saal ke hafton ka grid — rangeen dots beete hue hafte dikhate hain"></canvas>
+          <div class="legend" id="weeksLegend"></div>
+          <div class="weeks-stats">
+            <div class="ws"><div class="n" id="weeksLived">–</div><div class="l">hafte beet gaye</div></div>
+            <div class="ws"><div class="n" id="weeksLeft">–</div><div class="l">hafte 90 saal tak bache</div></div>
+            <div class="ws"><div class="n" id="weeksPct">–</div><div class="l">90 saal ka hissa jee liya</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= BODY ================= -->
+      <section id="body">
+        <div class="sec-head">
+          <h2>Shareer ne ab tak kya-kya kiya</h2>
+          <span class="tag">andaaz wale numbers</span>
+        </div>
+        <p class="sec-sub">Ye hisaab aam insaan ki average raftaar se laga hai — exact nahi, par scale samajhne ke liye kaafi hai.</p>
+        <div class="stats" id="bodyStats"></div>
+      </section>
+
+      <!-- ================= FACTS ================= -->
+      <section id="facts">
+        <div class="sec-head">
+          <h2>Janm wale facts</h2>
+          <span class="tag">jo din tum aaye the</span>
+        </div>
+        <p class="sec-sub">Weekday, rashi, generation — tumhare janm din ki chhoti si pehchan.</p>
+        <div class="facts" id="factCards"></div>
+      </section>
+
+      <!-- ================= PLANETS ================= -->
+      <section id="planets">
+        <div class="sec-head">
+          <h2>Dusre planets par tumhari age</h2>
+          <span class="tag">1 saal = Suraj ka 1 chakkar</span>
+        </div>
+        <p class="sec-sub">
+          Budh (Mercury) par tum buddhe ho chuke hoge, aur Neptune par abhi bacche bhi nahi hue.
+          Planet jitna door, uska saal utna lamba.
+        </p>
+        <div class="card" id="planetList"></div>
+      </section>
+
+      <!-- ================= MILESTONES ================= -->
+      <section id="milestones">
+        <div class="sec-head">
+          <h2>Zindagi ke milestones</h2>
+          <span class="tag">gol numbers wale din</span>
+        </div>
+        <p class="sec-sub">10,000 din, 1 arab seconds — ye tareekhen birthday se kam khaas nahi hoti. Agla wala laal rang mein hai.</p>
+        <div class="card"><div class="miles" id="mileList"></div></div>
+      </section>
+
+      <!-- ================= COMPARE ================= -->
+      <section id="compare">
+        <div class="sec-head">
+          <h2>Kisi aur se compare karo</h2>
+          <span class="tag">bhai, dost, partner — koi bhi</span>
+        </div>
+        <p class="sec-sub">Dusre bande ki date of birth daalo, fark exact dinon tak bata denge.</p>
+        <div class="compare-grid">
+          <form class="form-card" id="compareForm" novalidate>
+            <h2>Dusra banda</h2>
+            <p>Upar wali date se compare hoga.</p>
+            <label class="field">
+              <span>Uska naam <small>(optional)</small></span>
+              <input type="text" id="name2Input" placeholder="Jaise: Lucky" maxlength="40" />
+            </label>
+            <label class="field">
+              <span>Uski date of birth</span>
+              <input type="date" id="dob2Input" required />
+            </label>
+            <button class="btn" type="submit">Fark batao</button>
+            <div class="error" id="compareError" role="alert"></div>
+          </form>
+          <div class="card compare-result" id="compareResult">
+            <div class="big">Abhi koi compare nahi hua</div>
+            <p>Dusri date daalte hi yahan exact fark aa jayega — saal, mahine, din, sab.</p>
+          </div>
+        </div>
+
+        <div class="copy-row">
+          <button class="btn ghost" id="copyBtn" type="button">Apna result copy karo</button>
+          <span class="copied" id="copiedMsg">Copy ho gaya — kahin bhi paste kar do.</span>
+        </div>
+      </section>
+
+      <footer>
+        <p>
+          <strong>Numbers ka hisaab:</strong> dil ki dhadkan ~72/minute, saans ~16/minute,
+          palak jhapakna jaagte hue ~17/minute, neend roz ~8 ghante, kadam roz ~6,000 —
+          ye sab aam average hain, isliye shareer wale numbers andaaz hain.
+          Age, din, hafte, birthday countdown aur milestones exact calendar hisaab se hain.
+        </p>
+        <p>Chinese zodiac saal ke hisaab se hai; January–February mein paida hue logon ka janwar pichhle saal wala ho sakta hai, kyunki unka naya saal alag din padta hai.</p>
+      </footer>
+    </main>
+
+    <script>
+      "use strict";
+      var $ = function (id) { return document.getElementById(id); };
+      var DAY = 86400000;
+
+      /* ---------- formatting (Indian numbering: lakh / crore) ---------- */
+      function fmt(n) { return Math.floor(Math.abs(n)).toLocaleString("en-IN"); }
+      function fmtDec(n, d) {
+        return n.toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d });
+      }
+      function indianWords(n) {
+        n = Math.abs(n);
+        if (n >= 1e7) return fmtDec(n / 1e7, n >= 1e9 ? 1 : 2) + " crore";
+        if (n >= 1e5) return fmtDec(n / 1e5, 2) + " lakh";
+        if (n >= 1e3) return fmtDec(n / 1e3, 1) + " hazaar";
+        return fmt(n);
+      }
+      var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+      var WEEKDAYS = ["Ravivaar (Sunday)","Somvaar (Monday)","Mangalvaar (Tuesday)","Budhvaar (Wednesday)","Guruvaar (Thursday)","Shukravaar (Friday)","Shanivaar (Saturday)"];
+      function fmtDate(d) { return d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear(); }
+
+      /* ---------- state ---------- */
+      var state = {
+        birth: null,      // Date
+        name: "",
+        onDate: null,     // null = live (now)
+        isExample: true,
+        timer: null
+      };
+
+      function parseDateInput(v) {
+        if (!v) return null;
+        var p = v.split("-");
+        if (p.length !== 3) return null;
+        var d = new Date(+p[0], +p[1] - 1, +p[2]);
+        if (isNaN(d)) return null;
+        return d;
+      }
+      function targetNow() {
+        if (state.onDate) {
+          var t = new Date(state.onDate);
+          t.setHours(23, 59, 59, 0);
+          return t;
+        }
+        return new Date();
+      }
+
+      /* exact years/months/days between two dates */
+      function diffYMD(start, end) {
+        var e = new Date(end);
+        var startTOD = start.getHours() * 3600 + start.getMinutes() * 60 + start.getSeconds();
+        var endTOD = e.getHours() * 3600 + e.getMinutes() * 60 + e.getSeconds();
+        if (endTOD < startTOD) e = new Date(e.getTime() - DAY);
+        var y = e.getFullYear() - start.getFullYear();
+        var m = e.getMonth() - start.getMonth();
+        var d = e.getDate() - start.getDate();
+        if (d < 0) {
+          m -= 1;
+          var prevMonthDays = new Date(e.getFullYear(), e.getMonth(), 0).getDate();
+          d += prevMonthDays;
+        }
+        if (m < 0) { y -= 1; m += 12; }
+        return { y: y, m: m, d: d };
+      }
+
+      function birthdayInYear(birth, year) {
+        // Feb 29 -> Mar 1 in non-leap years (JS rolls over automatically)
+        return new Date(year, birth.getMonth(), birth.getDate(),
+                        birth.getHours(), birth.getMinutes(), birth.getSeconds());
+      }
+      function nextBirthday(birth, now) {
+        var b = birthdayInYear(birth, now.getFullYear());
+        if (b <= now) b = birthdayInYear(birth, now.getFullYear() + 1);
+        return b;
+      }
+      function lastBirthday(birth, now) {
+        var b = birthdayInYear(birth, now.getFullYear());
+        if (b > now) b = birthdayInYear(birth, now.getFullYear() - 1);
+        return b;
+      }
+
+      /* ---------- zodiac / facts data ---------- */
+      var ZODIAC = [
+        // [month, lastDay, name, trait] — sign starts day after previous cutoff
+        [1, 19, "Makar (Capricorn)", "Mehnati aur zameen se jude hue. Plan bana kar chalte hain."],
+        [2, 18, "Kumbh (Aquarius)", "Apni dhun ke pakke, soch sabse alag."],
+        [3, 20, "Meen (Pisces)", "Dil ke naram, khayalon ki duniya ke raja/rani."],
+        [4, 19, "Mesh (Aries)", "Pehla kadam uthane wale, energy full."],
+        [5, 20, "Vrishabh (Taurus)", "Sabr wale, khana-peena aur sukoon pasand."],
+        [6, 20, "Mithun (Gemini)", "Baat-cheet ke ustaad, mood har ghante naya."],
+        [7, 22, "Kark (Cancer)", "Ghar-parivaar sabse pehle, yaadein sambhal kar rakhte hain."],
+        [8, 22, "Singh (Leo)", "Mehfil ki jaan, spotlight inhi ke liye bani hai."],
+        [9, 22, "Kanya (Virgo)", "Har cheez perfect chahiye, detail par nazar tez."],
+        [10, 22, "Tula (Libra)", "Balance aur khoobsurati ke deewane, jhagda pasand nahi."],
+        [11, 21, "Vrishchik (Scorpio)", "Gehre aur rahasyamayi, dost ke liye jaan hazir."],
+        [12, 21, "Dhanu (Sagittarius)", "Safar aur sach bolna — dono inki pehchan."],
+        [12, 31, "Makar (Capricorn)", "Mehnati aur zameen se jude hue. Plan bana kar chalte hain."]
+      ];
+      function zodiacOf(d) {
+        for (var i = 0; i < ZODIAC.length; i++) {
+          var z = ZODIAC[i];
+          if (d.getMonth() + 1 < z[0] || (d.getMonth() + 1 === z[0] && d.getDate() <= z[1])) return z;
+        }
+        return ZODIAC[ZODIAC.length - 1];
+      }
+      var CHINESE = ["Chuha (Rat)","Bail (Ox)","Baagh (Tiger)","Khargosh (Rabbit)","Dragon","Saanp (Snake)","Ghoda (Horse)","Bakri (Goat)","Bandar (Monkey)","Murga (Rooster)","Kutta (Dog)","Suar (Pig)"];
+      var BIRTHSTONES = ["Garnet","Amethyst (Jamuniya)","Aquamarine","Heera (Diamond)","Panna (Emerald)","Moti (Pearl)","Manik (Ruby)","Peridot","Neelam (Sapphire)","Opal","Topaz","Firoza (Turquoise)"];
+      function generationOf(year) {
+        if (year >= 2013) return ["Gen Alpha", "Phone-tablet ke saath bade hone wali peedhi."];
+        if (year >= 1997) return ["Gen Z", "Internet inke khoon mein hai."];
+        if (year >= 1981) return ["Millennial", "Cassette se streaming tak ka safar dekha hai."];
+        if (year >= 1965) return ["Gen X", "Doordarshan se smartphone tak sab jiya hai."];
+        if (year >= 1946) return ["Baby Boomer", "Mehnat aur sabr wali peedhi."];
+        return ["Silent Generation", "Sabse zyada badlav dekhne wali peedhi."];
+      }
+      function seasonOf(month) {
+        if (month === 11 || month <= 1) return ["Sardi (Winter)", "Thand ke mausam mein aaye the."];
+        if (month <= 3) return ["Basant (Spring)", "Phoolon wale mausam mein aaye the."];
+        if (month <= 5) return ["Garmi (Summer)", "Loo aur aam wale mausam mein aaye the."];
+        if (month <= 8) return ["Barsaat (Monsoon)", "Baarish ke mausam mein aaye the."];
+        return ["Sharad (Autumn)", "Halki thand shuru hone wale mausam mein aaye the."];
+      }
+
+      /* ---------- icons (inline SVG strokes) ---------- */
+      var ICONS = {
+        heart: '<svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6 3.5 7 5.5 5 8 5c1.6 0 3.1.9 4 2.2C12.9 5.9 14.4 5 16 5c2.5 0 4.5 2 4.5 4.6 0 3.7-3.5 6.9-8.5 10.9z"/></svg>',
+        wind: '<svg viewBox="0 0 24 24"><path d="M3 8h9.5a2.5 2.5 0 1 0-2.4-3.2M3 12.5h13.5a2.5 2.5 0 1 1-2.4 3.2M3 17h6"/></svg>',
+        eye: '<svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/></svg>',
+        moon: '<svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>',
+        steps: '<svg viewBox="0 0 24 24"><path d="M7 4.5c1.8 0 3 2 3 4.4 0 2.9-1.4 4.6-3 4.6S4.2 11.4 4.2 8.6C4.2 6.2 5.4 4.5 7 4.5zM17 10.5c1.8 0 3 2 3 4.4 0 2.9-1.4 4.6-3 4.6s-2.8-2.1-2.8-4.9c0-2.4 1.2-4.1 2.8-4.1zM6.5 16.5c1.4.4 2.3 1.6 2.3 3H4.2c0-1.6.9-3.4 2.3-3zM16.5 20.5c1.4.4 2.3 1.2 2.3 2h-4.6c0-1.2.9-2.4 2.3-2z" transform="translate(0,-2)"/></svg>',
+        sun: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5 5l1.8 1.8M17.2 17.2L19 19M19 5l-1.8 1.8M6.8 17.2L5 19"/></svg>',
+        fullmoon: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17 6.5 8.5 0 0 0 0-17z"/></svg>',
+        galaxy: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.2"/><path d="M12 12c3-4.5 8-5.5 9.5-3C23 11.5 19 15 14.5 14.5M12 12c-3 4.5-8 5.5-9.5 3C1 12.5 5 9 9.5 9.5"/></svg>'
+      };
+
+      /* ---------- main render ---------- */
+      function render() {
+        if (!state.birth) return;
+        var birth = state.birth;
+        var now = targetNow();
+        var ms = now - birth;
+        var totalSec = ms / 1000;
+        var totalDays = ms / DAY;
+        var ymd = diffYMD(birth, now);
+        var exactYears = ms / (365.2425 * DAY);
+        var who = state.name ? state.name : "Tum";
+
+        /* headings */
+        $("ageHeading").textContent = state.name ? state.name + " ki age" : "Tumhari age";
+        $("ageTag").textContent = fmtDate(birth) + " → " + (state.onDate ? fmtDate(state.onDate) : "aaj, live");
+        $("ageSub").textContent = state.onDate
+          ? "Ye hisaab " + fmtDate(state.onDate) + " tak ka hai. Live gin-ti ke liye date wala khana khali chhod do."
+          : "Har second ke saath ye numbers badh rahe hain — page khula rakho aur dekho.";
+
+        $("ageYears").textContent = ymd.y;
+        $("ageMonths").textContent = ymd.m;
+        $("ageDays").textContent = ymd.d;
+        $("ageLine").innerHTML =
+          (state.name ? "<strong>" + escapeHtml(state.name) + "</strong>, tum" : "Tum") +
+          " exact <strong>" + fmtDec(exactYears, 4) + " saal</strong> ke ho — matlab is planet par tumhara " +
+          "<strong>" + fmt(Math.floor(totalDays) + 1) + "vaan din</strong> chal raha hai.";
+
+        $("totDays").textContent = fmt(totalDays);
+        $("totWeeks").textContent = fmt(totalDays / 7);
+        $("totHours").textContent = fmt(ms / 3600000);
+        $("totMinutes").textContent = fmt(ms / 60000);
+        $("totSeconds").textContent = fmt(totalSec);
+        $("totMonths").textContent = fmt(ymd.y * 12 + ymd.m);
+        $("heroSeconds").textContent = fmt(totalSec);
+        $("heroSecondsLbl").textContent = state.onDate
+          ? "seconds jee chuke the " + fmtDate(state.onDate) + " tak"
+          : "seconds jee chuke ho… aur gin-ti chal rahi hai";
+
+        /* ring + next birthday (always from real now for countdown feel;
+           when a fixed date is chosen, measure from that date) */
+        var ref = state.onDate ? new Date(state.onDate.getFullYear(), state.onDate.getMonth(), state.onDate.getDate(), 12) : new Date();
+        var last = lastBirthday(birth, ref);
+        var next = nextBirthday(birth, ref);
+        var yearSpan = next - last;
+        var pct = Math.min(100, Math.max(0, (ref - last) / yearSpan * 100));
+        $("ringPct").textContent = fmtDec(pct, 1) + "%";
+        $("ringArc").style.strokeDashoffset = String(465 * (1 - pct / 100));
+        $("ringWrap").setAttribute("aria-label", "Is umar ke saal ka " + fmtDec(pct, 1) + " percent beet gaya");
+        var turning = next.getFullYear() - birth.getFullYear();
+        var isToday = ref.getDate() === next.getDate() && ref.getMonth() === next.getMonth() && (next - ref) < DAY;
+        $("nextBdayTitle").textContent = isToday ? "Aaj hi birthday hai!" : "Agla birthday";
+        $("nextBdayText").innerHTML = isToday
+          ? who + " aaj <strong>" + turning + " saal</strong> ke ho rahe ho. Badhai ho!"
+          : "<strong>" + fmtDate(next) + "</strong> ko " + (state.name ? escapeHtml(state.name) : "tum") +
+            " <strong>" + turning + " saal</strong> ke ho jaoge. Bacha hua time:";
+        var remain = Math.max(0, next - ref);
+        $("cdD").textContent = Math.floor(remain / DAY);
+        $("cdH").textContent = Math.floor(remain / 3600000) % 24;
+        $("cdM").textContent = Math.floor(remain / 60000) % 60;
+        $("cdS").textContent = Math.floor(remain / 1000) % 60;
+
+        renderWeeks(totalDays);
+        renderBody(totalSec, totalDays, exactYears);
+        renderFacts(birth, now);
+        renderPlanets(exactYears);
+        renderMilestones(birth, now);
+      }
+
+      function escapeHtml(s) {
+        return s.replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+
+      /* ---------- life weeks canvas ---------- */
+      var PHASES = [
+        { until: 12, label: "Bachpan (0–12)", color: "#f2a007" },
+        { until: 19, label: "Teenage (13–19)", color: "#0e9c9a" },
+        { until: 29, label: "20s", color: "#e63e21" },
+        { until: 39, label: "30s", color: "#6544c4" },
+        { until: 49, label: "40s", color: "#2f7fd0" },
+        { until: 59, label: "50s", color: "#3d9b4f" },
+        { until: 90, label: "60+", color: "#c44b8a" }
+      ];
+      function phaseColor(ageYears) {
+        for (var i = 0; i < PHASES.length; i++) if (ageYears <= PHASES[i].until) return PHASES[i].color;
+        return PHASES[PHASES.length - 1].color;
+      }
+      function renderWeeks(totalDays) {
+        var canvas = $("weeksCanvas");
+        var totalWeeks = 90 * 52;
+        var livedWeeks = Math.min(totalWeeks, Math.floor(totalDays / 7));
+        var cssW = canvas.parentElement.clientWidth - 48;
+        if (cssW < 200) cssW = 200;
+        var cols = cssW < 480 ? 52 : 90;
+        var rows = Math.ceil(totalWeeks / cols);
+        var gap = cssW < 480 ? 2.2 : 3;
+        var dot = (cssW - gap * (cols - 1)) / cols;
+        var cssH = rows * dot + (rows - 1) * gap;
+        var dpr = window.devicePixelRatio || 1;
+        canvas.width = cssW * dpr;
+        canvas.height = cssH * dpr;
+        canvas.style.height = cssH + "px";
+        var ctx = canvas.getContext("2d");
+        ctx.scale(dpr, dpr);
+        var future = getComputedStyle(document.documentElement).getPropertyValue("--future-dot").trim() || "#d5dbe2";
+        for (var i = 0; i < totalWeeks; i++) {
+          var x = (i % cols) * (dot + gap);
+          var y = Math.floor(i / cols) * (dot + gap);
+          ctx.beginPath();
+          ctx.arc(x + dot / 2, y + dot / 2, dot / 2, 0, Math.PI * 2);
+          if (i < livedWeeks) ctx.fillStyle = phaseColor(i / 52);
+          else if (i === livedWeeks) ctx.fillStyle = "#e63e21";
+          else ctx.fillStyle = future;
+          ctx.fill();
+        }
+        var legend = PHASES.map(function (p) {
+          return '<span><i style="background:' + p.color + '"></i>' + p.label + "</span>";
+        }).join("") + '<span><i style="background:var(--future-dot)"></i>Aane wale hafte</span>';
+        $("weeksLegend").innerHTML = legend;
+        $("weeksLived").textContent = fmt(livedWeeks);
+        $("weeksLeft").textContent = fmt(Math.max(0, totalWeeks - livedWeeks));
+        $("weeksPct").textContent = fmtDec(livedWeeks / totalWeeks * 100, 1) + "%";
+      }
+
+      /* ---------- body stats ---------- */
+      function renderBody(totalSec, totalDays, exactYears) {
+        var minutes = totalSec / 60;
+        var heartbeats = minutes * 72;
+        var breaths = minutes * 16;
+        var blinks = totalDays * 16 * 60 * 17;
+        var sleepYears = exactYears / 3;
+        var steps = totalDays * 6000;
+        var earthKm = exactYears * 940000000;
+        var fullMoons = totalDays / 29.53;
+        var galaxyKm = totalSec * 230;
+        var cards = [
+          ["c1", "heart", indianWords(heartbeats), "dil ki dhadkan",
+           "Exact andaaz: " + fmt(heartbeats) + " baar. Bina ruke, bina chhutti ke."],
+          ["c2", "wind", indianWords(breaths), "saans liye",
+           "Har minute ~16 saans — soye hue bhi chalte rahe."],
+          ["c3", "eye", indianWords(blinks), "palak jhapki",
+           "Jaagte hue har minute ~17 baar. Aankhein bhi thakti hongi."],
+          ["c4", "moon", fmtDec(sleepYears, 1) + " saal", "neend mein guzre",
+           "Zindagi ka takreeban ek-tihaai hissa sone mein gaya."],
+          ["c2", "steps", indianWords(steps) + " kadam", "chale hoge",
+           "Roz ~6,000 kadam ke hisaab se — dharti ke " +
+             fmtDec(steps * 0.00075 / 40075, 1) + " chakkar ke barabar doori."],
+          ["c3", "sun", indianWords(earthKm) + " km", "Suraj ke chaaron or safar",
+           "Dharti ke saath baithe-baithe, bina ticket ke."],
+          ["c4", "fullmoon", fmt(fullMoons), "poore chaand (full moon) dekhe",
+           "Har ~29.5 din mein ek. Agla wala jald aa raha hai."],
+          ["c1", "galaxy", indianWords(galaxyKm) + " km", "galaxy mein safar",
+           "Poora solar system 230 km/second se ghoom raha hai — tum bhi saath the."]
+        ];
+        $("bodyStats").innerHTML = cards.map(function (c) {
+          return '<div class="stat ' + c[0] + '"><div class="icon">' + ICONS[c[1]] + "</div>" +
+            '<div class="n">' + c[2] + '</div><div class="l">' + c[3] + '</div><div class="d">' + c[4] + "</div></div>";
+        }).join("");
+      }
+
+      /* ---------- facts ---------- */
+      function renderFacts(birth, now) {
+        var z = zodiacOf(birth);
+        var chinese = CHINESE[((birth.getFullYear() - 4) % 12 + 12) % 12];
+        var gen = generationOf(birth.getFullYear());
+        var season = seasonOf(birth.getMonth());
+        var leap = (birth.getFullYear() % 4 === 0 && birth.getFullYear() % 100 !== 0) || birth.getFullYear() % 400 === 0;
+        var birthdays = Math.max(0, Math.floor((now - birth) / (365.2425 * DAY)));
+        var facts = [
+          ["Janm ka din", WEEKDAYS[birth.getDay()], fmtDate(birth) + " ko duniya mein entry hui thi."],
+          ["Rashi (sun sign)", z[2], z[3]],
+          ["Chinese zodiac", chinese, birth.getFullYear() + " usi janwar ka saal tha."],
+          ["Generation", gen[0], gen[1]],
+          ["Birthstone", BIRTHSTONES[birth.getMonth()], MONTHS[birth.getMonth()] + " mein paida hue logon ka khaas patthar."],
+          ["Mausam", season[0], season[1]],
+          ["Leap year baby?", leap ? "Haan, leap year tha" : "Nahi, aam saal tha",
+           leap ? birth.getFullYear() + " mein 29 February bhi aayi thi." : birth.getFullYear() + " mein February 28 din ki thi."],
+          ["Ab tak ke birthday", fmt(birthdays) + " cake kat chuke",
+           birthdays === 0 ? "Pehla birthday abhi aana hai." : "Har saal ek — agla countdown upar chal raha hai."],
+          ["Dharti ke chakkar", fmtDec((now - birth) / (365.2425 * DAY), 2) + " chakkar",
+           "Suraj ke chaaron or itni baar ghoom chuke ho."]
+        ];
+        $("factCards").innerHTML = facts.map(function (f) {
+          return '<div class="fact"><div class="l">' + f[0] + '</div><div class="v">' + f[1] +
+                 '</div><div class="d">' + f[2] + "</div></div>";
+        }).join("");
+      }
+
+      /* ---------- planets ---------- */
+      var PLANETS = [
+        ["Budh · Mercury", 0.241, "#9c8e84"],
+        ["Shukra · Venus", 0.615, "#d9a441"],
+        ["Dharti · Earth", 1, "#2f7fd0"],
+        ["Mangal · Mars", 1.881, "#d9552c"],
+        ["Guru · Jupiter", 11.86, "#c49a6c"],
+        ["Shani · Saturn", 29.45, "#d8c08a"],
+        ["Uranus", 84.02, "#6fc3c9"],
+        ["Neptune", 164.8, "#4a6fd4"]
+      ];
+      function renderPlanets(exactYears) {
+        var maxAge = exactYears / PLANETS[0][1];
+        $("planetList").innerHTML = PLANETS.map(function (p) {
+          var age = exactYears / p[1];
+          var width = Math.max(1.2, age / maxAge * 100);
+          var ageText = age >= 100 ? fmt(age) : fmtDec(age, age < 1 ? 3 : 1);
+          var note = p[1] === 1 ? "yeh wali asli hai" :
+                     age < 1 ? "abhi 1 saal bhi nahi" :
+                     "wahan ke saal";
+          return '<div class="planet"><div class="name"><span class="ball" style="background:' + p[2] +
+            '"></span>' + p[0] + '</div><div class="bar"><i style="width:' + width + "%;background:" + p[2] +
+            '"></i></div><div class="age">' + ageText + " saal<small>" + note + "</small></div></div>";
+        }).join("");
+      }
+
+      /* ---------- milestones ---------- */
+      function renderMilestones(birth, now) {
+        var defs = [
+          ["1,000 hafte poore", 1000 * 7 * DAY],
+          ["10,000 din poore", 10000 * DAY],
+          ["1 arab (1,00,00,00,000) seconds", 1e9 * 1000],
+          ["15,000 din poore", 15000 * DAY],
+          ["20,000 din poore", 20000 * DAY],
+          ["2 arab seconds", 2e9 * 1000],
+          ["25,000 din poore", 25000 * DAY],
+          ["30,000 din poore", 30000 * DAY],
+          ["3 arab seconds", 3e9 * 1000]
+        ];
+        var items = defs.map(function (d) {
+          return { what: d[0], when: new Date(birth.getTime() + d[1]) };
+        }).sort(function (a, b) { return a.when - b.when; });
+        var nextFound = false;
+        $("mileList").innerHTML = items.map(function (it) {
+          var done = it.when <= now;
+          var cls, badge;
+          if (done) { cls = "done"; badge = "ho gaya"; }
+          else if (!nextFound) { cls = "next"; badge = "agla wala"; nextFound = true; }
+          else { cls = "upcoming"; badge = "aane wala hai"; }
+          var diffDays = Math.round(Math.abs(it.when - now) / DAY);
+          var rel = done
+            ? fmt(diffDays) + " din pehle"
+            : fmt(diffDays) + " din baad";
+          return '<div class="mile ' + cls + '"><span class="what">' + it.what + '</span>' +
+            '<span class="when">' + fmtDate(it.when) + " · " + rel + '</span>' +
+            '<span class="badge">' + badge + "</span></div>";
+        }).join("");
+      }
+
+      /* ---------- ticking ---------- */
+      function startTicking() {
+        if (state.timer) clearInterval(state.timer);
+        if (state.onDate) return; // fixed date: no live tick
+        state.timer = setInterval(function () {
+          if (!state.birth) return;
+          var now = new Date();
+          var ms = now - state.birth;
+          $("totSeconds").textContent = fmt(ms / 1000);
+          $("totMinutes").textContent = fmt(ms / 60000);
+          $("heroSeconds").textContent = fmt(ms / 1000);
+          var next = nextBirthday(state.birth, now);
+          var remain = Math.max(0, next - now);
+          $("cdD").textContent = Math.floor(remain / DAY);
+          $("cdH").textContent = Math.floor(remain / 3600000) % 24;
+          $("cdM").textContent = Math.floor(remain / 60000) % 60;
+          $("cdS").textContent = Math.floor(remain / 1000) % 60;
+        }, 1000);
+      }
+
+      /* ---------- form handling ---------- */
+      function showError(id, msg) {
+        var el = $(id);
+        el.textContent = msg;
+        el.classList.toggle("show", !!msg);
+      }
+      function applyForm() {
+        var dob = parseDateInput($("dobInput").value);
+        if (!dob) { showError("formError", "Pehle date of birth daalo — bina uske hisaab kaise lagega?"); return false; }
+        var timeVal = $("timeInput").value;
+        if (timeVal) {
+          var tp = timeVal.split(":");
+          dob.setHours(+tp[0], +tp[1], 0, 0);
+        }
+        var onDate = parseDateInput($("onDateInput").value);
+        var ref = onDate || new Date();
+        if (dob > ref) {
+          showError("formError", onDate
+            ? "Ye date to janm se pehle ki hai — us din age thi hi nahi."
+            : "Ye date to future ki hai! Time machine abhi bani nahi hai, sahi date daalo.");
+          return false;
+        }
+        var ageYears = (ref - dob) / (365.2425 * DAY);
+        if (ageYears > 130) {
+          showError("formError", "130 saal se zyada? Ya to tum duniya ke sabse buzurg insaan ho, ya date galat hai. Ek baar check kar lo.");
+          return false;
+        }
+        showError("formError", "");
+        state.birth = dob;
+        state.name = $("nameInput").value.trim();
+        state.onDate = onDate;
+        state.isExample = false;
+        $("exampleNote").style.display = "none";
+        render();
+        startTicking();
+        return true;
+      }
+      $("calcForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (applyForm()) $("age").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      ["dobInput", "timeInput", "onDateInput", "nameInput"].forEach(function (id) {
+        $(id).addEventListener("change", function () {
+          if ($("dobInput").value) applyForm();
+        });
+      });
+
+      /* ---------- compare ---------- */
+      $("compareForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var dob2 = parseDateInput($("dob2Input").value);
+        if (!dob2) { showError("compareError", "Dusre bande ki date of birth daalo pehle."); return; }
+        if (dob2 > new Date()) { showError("compareError", "Ye date future ki hai — banda abhi aaya hi nahi."); return; }
+        showError("compareError", "");
+        var name1 = state.name || "Tum";
+        var name2 = $("name2Input").value.trim() || "Dusra banda";
+        var a = state.birth, b = dob2;
+        var box = $("compareResult");
+        if (a.getTime() === b.getTime()) {
+          box.innerHTML = '<div class="big">Bilkul <span class="hl">same age!</span></div>' +
+            "<p>" + escapeHtml(name1) + " aur " + escapeHtml(name2) +
+            " ek hi din paida hue the. Birthday party saath mein banti hai.</p>";
+          return;
+        }
+        var older = a < b ? name1 : name2;
+        var younger = a < b ? name2 : name1;
+        var from = a < b ? a : b, to = a < b ? b : a;
+        var d = diffYMD(from, to);
+        var totalDays = Math.round((to - from) / DAY);
+        var parts = [];
+        if (d.y) parts.push(d.y + " saal");
+        if (d.m) parts.push(d.m + " mahine");
+        if (d.d) parts.push(d.d + " din");
+        if (!parts.length) parts.push("kuch ghante");
+        box.innerHTML =
+          '<div class="big">' + escapeHtml(older) + ", " + escapeHtml(younger) +
+          ' se <span class="hl">' + parts.join(", ") + "</span> bade hain</div>" +
+          "<p>Exact fark: <strong>" + fmt(totalDays) + " din</strong> (" + fmt(totalDays * 24) +
+          " ghante). " + escapeHtml(older) + " ki date of birth " + fmtDate(from) +
+          " hai, " + escapeHtml(younger) + " ki " + fmtDate(to) + ".</p>" +
+          (from.getDate() === to.getDate() && from.getMonth() === to.getMonth()
+            ? "<p>Aur khaas baat — dono ka birthday ek hi din padta hai!</p>" : "");
+      });
+
+      /* ---------- copy result ---------- */
+      $("copyBtn").addEventListener("click", function () {
+        if (!state.birth) return;
+        var now = targetNow();
+        var ms = now - state.birth;
+        var ymd = diffYMD(state.birth, now);
+        var next = nextBirthday(state.birth, now);
+        var text =
+          (state.name ? state.name + " ki" : "Meri") + " age: " + ymd.y + " saal, " + ymd.m +
+          " mahine, " + ymd.d + " din\n" +
+          "Kul din: " + fmt(ms / DAY) + " | Kul seconds: " + fmt(ms / 1000) + "\n" +
+          "Dil ki dhadkan (andaaz): " + indianWords(ms / 60000 * 72) + "\n" +
+          "Mangal grah par age: " + fmtDec(ms / (365.2425 * DAY) / 1.881, 1) + " saal\n" +
+          "Agla birthday: " + fmtDate(next) + " (" + (next.getFullYear() - state.birth.getFullYear()) + " saal ke honge)";
+        function done() {
+          $("copiedMsg").classList.add("show");
+          setTimeout(function () { $("copiedMsg").classList.remove("show"); }, 3000);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+        } else { fallbackCopy(text); done(); }
+      });
+      function fallbackCopy(text) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) { /* ignore */ }
+        document.body.removeChild(ta);
+      }
+
+      /* ---------- init with a clearly-labelled example ---------- */
+      (function init() {
+        var today = new Date();
+        var maxDob = today.toISOString().slice(0, 10);
+        $("dobInput").max = maxDob;
+        $("dob2Input").max = maxDob;
+        state.birth = new Date(2000, 7, 15);
+        state.name = "";
+        state.onDate = null;
+        state.isExample = true;
+        render();
+        startTicking();
+        var resizeTimer = null;
+        window.addEventListener("resize", function () {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(function () {
+            if (state.birth) renderWeeks((targetNow() - state.birth) / DAY);
+          }, 180);
+        });
+      })();
+    </script>
+  </body>
+</html>
