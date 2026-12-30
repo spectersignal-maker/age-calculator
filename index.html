@@ -235,8 +235,54 @@
       .copied { align-self: center; color: var(--teal); font-weight: 600; font-size: .95rem; display: none; }
       .copied.show { display: inline; }
 
+      /* ---------- Info pages (guide / about / privacy / contact) ---------- */
+      .prose { max-width: 46rem; }
+      .prose p { margin: 0 0 14px; }
+      .prose p:last-child { margin-bottom: 0; }
+      .prose h3 { font-size: 1.18rem; font-weight: 700; margin: 26px 0 8px; }
+      .prose h3:first-child { margin-top: 0; }
+      .prose ul, .prose ol { margin: 0 0 14px; padding-left: 22px; }
+      .prose li { margin-bottom: 7px; }
+      .prose .muted { color: var(--muted); }
+      .formula {
+        background: var(--card-2); border-radius: 14px; padding: 16px 18px; margin: 0 0 16px;
+        font-family: "IBM Plex Mono", monospace; font-size: .98rem; overflow-wrap: anywhere;
+      }
+      .formula strong { color: var(--coral); }
+      .steps { counter-reset: step; list-style: none; padding: 0; margin: 0 0 6px; }
+      .steps li {
+        counter-increment: step; position: relative; padding: 4px 0 14px 48px; margin: 0;
+      }
+      .steps li::before {
+        content: counter(step); position: absolute; left: 0; top: 0;
+        width: 32px; height: 32px; border-radius: 50%;
+        background: var(--coral-soft); color: var(--coral);
+        font-family: "Bricolage Grotesque", sans-serif; font-weight: 800;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .faq details { border-bottom: 1px solid var(--line); padding: 4px 0; }
+      .faq details:last-child { border-bottom: 0; }
+      .faq summary {
+        cursor: pointer; font-weight: 700; padding: 12px 2px; min-height: 44px;
+        display: flex; align-items: center;
+      }
+      .faq summary:hover { color: var(--coral); }
+      .faq details p { color: var(--muted); margin: 0 2px 14px; max-width: 44rem; }
+      .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+      .contact-note {
+        background: var(--amber-soft); color: var(--amber); border-radius: 12px;
+        padding: 12px 14px; font-size: .95rem; margin-top: 16px;
+      }
+      .updated { font-family: "IBM Plex Mono", monospace; font-size: .82rem; color: var(--muted); margin-bottom: 16px; }
+
       footer { margin-top: 64px; padding-top: 22px; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
       footer p { margin: 0 0 6px; max-width: 46rem; }
+      .footer-nav { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-bottom: 18px; }
+      .footer-nav a {
+        color: var(--ink); font-weight: 600; text-decoration: none; font-size: .95rem;
+        min-height: 44px; display: inline-flex; align-items: center;
+      }
+      .footer-nav a:hover { color: var(--coral); text-decoration: underline; }
 
       @media (max-width: 860px) {
         .hero { grid-template-columns: 1fr; gap: 26px; padding-top: 30px; }
@@ -244,6 +290,7 @@
         .stats { grid-template-columns: repeat(2, 1fr); }
         .facts { grid-template-columns: repeat(2, 1fr); }
         .compare-grid { grid-template-columns: 1fr; }
+        .info-grid { grid-template-columns: 1fr; }
       }
       @media (max-width: 520px) {
         .wrap { padding: 0 16px 56px; }
@@ -313,6 +360,7 @@
         <a href="#planets">Planets par age</a>
         <a href="#milestones">Milestones</a>
         <a href="#compare">Kisi se compare karo</a>
+        <a href="#guide">Age kaise calculate karein</a>
       </nav>
 
       <!-- ================= AGE ================= -->
@@ -463,7 +511,223 @@
         </div>
       </section>
 
+      <!-- ================= GUIDE ================= -->
+      <section id="guide">
+        <div class="sec-head">
+          <h2>Age kaise calculate karein?</h2>
+          <span class="tag">haath se hisaab, step by step</span>
+        </div>
+        <p class="sec-sub">
+          Calculator to upar hai hi, lekin tareeka samajhna bhi kaam ka hai — khaas taur par
+          jab form mein kisi khaas date par age likhni ho, jaise school admission, exam form
+          ya koi sarkari kagaz.
+        </p>
+        <div class="card prose">
+          <h3>Basic tareeka</h3>
+          <ol class="steps">
+            <li><strong>Aaj ki date mein se janm ki date ghatao</strong> — pehle din, phir mahine, phir saal. Yahi exact age hai.</li>
+            <li>Agar aaj ka din (date) janm wale din se chhota hai, to pichhle mahine se <strong>ek mahina udhaar</strong> lo — utne din jod do jitne pichhle mahine mein the (28, 30 ya 31).</li>
+            <li>Agar aaj ka mahina janm wale mahine se chhota hai, to <strong>ek saal udhaar</strong> lo, matlab 12 mahine jod do.</li>
+            <li>Jo bacha, wahi tumhari age hai — <strong>poore hue saal, mahine aur din</strong> mein.</li>
+          </ol>
+
+          <h3>Ek example se samjho</h3>
+          <p>Maan lo janm <strong>15 August 2000</strong> ko hua aur aaj <strong>30 December 2026</strong> hai:</p>
+          <div class="formula">
+            Din: 30 − 15 = <strong>15 din</strong><br />
+            Mahine: 12 − 8 = <strong>4 mahine</strong><br />
+            Saal: 2026 − 2000 = <strong>26 saal</strong><br />
+            Age = <strong>26 saal, 4 mahine, 15 din</strong>
+          </div>
+          <p>
+            Ek aur, udhaar wala: janm <strong>10 January 2010</strong>, date <strong>5 March 2026</strong>.
+            Din mein 5 − 10 nahi hoga, to February se udhaar liya — February 2026 mein 28 din the,
+            isliye 5 + 28 − 10 = <strong>23 din</strong>. Mahine: 3 − 1 − 1 (udhaar wala) = <strong>1 mahina</strong>.
+            Saal: 2026 − 2010 = <strong>16 saal</strong>. Age hui <strong>16 saal, 1 mahina, 23 din</strong>.
+          </p>
+
+          <h3>Kisi khaas date par age</h3>
+          <p>
+            Kai forms mein likha hota hai: “1 January ko umar itni honi chahiye” ya
+            “cut-off date par age”. Wahan aaj ki date nahi, <strong>wahi cut-off date</strong>
+            leni hoti hai. Upar calculator mein “Kis date par age dekhni hai?” wale khane mein
+            woh date daal do — hisaab usi din tak ka milega. Galti aksar yahin hoti hai:
+            log aaj ki age likh dete hain, jabki form cut-off date ki maang raha hota hai.
+          </p>
+
+          <h3>“Chal raha saal” aur poori age mein fark</h3>
+          <p>
+            India mein aksar kaha jata hai “mera 27vaan saal chal raha hai” — iska matlab hai
+            <strong>26 saal poore</strong> ho chuke hain aur 27vaan chal raha hai. Form, kagaz aur
+            is calculator mein hamesha <strong>poore hue saal</strong> gine jate hain. Dono sahi hain,
+            bas jagah alag hai.
+          </p>
+
+          <h3>Leap year aur 29 February wale</h3>
+          <p>
+            Har chaar saal mein ek leap year aata hai jismein February 29 din ki hoti hai.
+            Jo log 29 February ko paida hue, unka birthday aam saalon mein calendar mein hota hi nahi —
+            is calculator mein aise saalon mein birthday <strong>1 March</strong> ko mana jata hai,
+            taaki age ka hisaab kabhi atke nahi. Dinon ki kul gin-ti mein leap year ke extra din
+            apne aap jud jate hain, isliye “kul din” wala number hamesha exact rehta hai.
+          </p>
+        </div>
+
+        <div class="card faq" style="margin-top:20px">
+          <h3 style="font-size:1.25rem;font-weight:700;margin-bottom:6px">Aksar puche jaane wale sawaal</h3>
+          <details>
+            <summary>Kya meri date of birth kahin save hoti hai?</summary>
+            <p>Nahi. Jo date aur naam tum daalte ho, woh sirf tumhare browser mein rehta hai aur hisaab wahin hota hai. Page band karte hi sab gayab — kuch bhi kahin bheja ya save nahi hota. Poori jaankari neeche Privacy Policy mein hai.</p>
+          </details>
+          <details>
+            <summary>Dil ki dhadkan aur saans wale numbers exact hain?</summary>
+            <p>Nahi, woh andaaz hain. Dil ~72 baar/minute, saans ~16 baar/minute jaise aam average se hisaab lagaya gaya hai, taaki scale samajh aaye. Age, kul din, hafte, birthday countdown aur milestones exact calendar hisaab se hain.</p>
+          </details>
+          <details>
+            <summary>Janm ka time daalna zaroori hai?</summary>
+            <p>Bilkul nahi. Sirf date se sab chal jata hai. Time daalne se seconds aur ghanton ki gin-ti aur exact ho jati hai, bas itna hi fark hai.</p>
+          </details>
+          <details>
+            <summary>Do logon ki age ka fark kaise nikalu?</summary>
+            <p>Upar “Kisi aur se compare karo” wale hisse mein dusre bande ki date of birth daalo. Kaun bada hai aur fark kitne saal, mahine, din ka hai — exact bata diya jayega.</p>
+          </details>
+          <details>
+            <summary>Planets par age ka hisaab kya hai?</summary>
+            <p>Har planet ka ek saal matlab Suraj ka ek chakkar. Budh ka saal sirf 88 din ka hai, Neptune ka lagbhag 165 dharti-wale saal. Tumhari dharti wali age ko planet ke saal ki lambai se bhaag dekar wahan ki age nikali gayi hai.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- ================= ABOUT ================= -->
+      <section id="about">
+        <div class="sec-head">
+          <h2>About — is website ke baare mein</h2>
+          <span class="tag">ye page kyun bana</span>
+        </div>
+        <div class="card prose">
+          <p>
+            Age calculator internet par hazaaron hain, aur sab ek hi kaam karte hain —
+            date daalo, saal-mahine-din le lo, baat khatm. Ye website usi hisaab ko
+            thoda aur dilchasp banane ke liye bani hai: sirf age nahi, <strong>zindagi ke
+            numbers</strong> — kitne seconds jee chuke ho, dil kitni baar dhadka, 90 saal ke
+            hafton mein se kitne beet gaye, Mangal grah par tumhari umar kya hai, aur agla
+            milestone (10,000 din, 1 arab seconds) kab aayega.
+          </p>
+          <p>
+            Saari bhasha jaan-bujh kar aasan Hinglish rakhi gayi hai, taaki woh log bhi
+            aaram se padh sakein jinhe English ke bhaari shabd pasand nahi. Numbers Indian
+            tareeke se likhe hain — lakh aur crore mein — kyunki yahan wahi samajh aata hai.
+          </p>
+          <p>
+            Ye ek free tool hai. Koi account nahi, koi sign-up nahi, koi charge nahi.
+            Jo hisaab calendar se exact nikal sakta hai woh exact hai; shareer wale numbers
+            (dhadkan, saans, kadam) aam average par aadharit andaaz hain, aur page par ye
+            baat saaf likhi bhi hai. Koi galti dikhe ya koi naya idea ho, to Contact wale
+            hisse se bata sakte ho.
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= PRIVACY ================= -->
+      <section id="privacy">
+        <div class="sec-head">
+          <h2>Privacy Policy</h2>
+          <span class="tag">tumhara data, saaf shabdon mein</span>
+        </div>
+        <div class="card prose">
+          <p class="updated">Last updated: 30 December 2026</p>
+
+          <h3>Jo data tum daalte ho</h3>
+          <p>
+            Is website par tum jo naam, date of birth aur janm ka time daalte ho, woh
+            <strong>sirf tumhare browser ke andar</strong> rehta hai. Hisaab bhi wahin hota hai.
+            Ye jaankari kisi server par nahi bheji jati, kahin save nahi hoti, aur page
+            band ya refresh karte hi khatm ho jati hai. Hum tumse account, email ya koi
+            personal jaankari nahi maangte.
+          </p>
+
+          <h3>Cookies</h3>
+          <p>
+            Ye website khud koi cookie set nahi karti aur tumhe track nahi karti.
+            Page ke fonts Google Fonts se aate hain; font load hote samay Google ke
+            server ko tumhara IP address dikh sakta hai, jaise kisi bhi website par hota hai.
+          </p>
+
+          <h3>Ads ke baare mein (Google AdSense)</h3>
+          <p>
+            Aage chal kar is website par Google AdSense ke ads dikh sakte hain. Us sthiti mein:
+          </p>
+          <ul>
+            <li>Google aur uske partner vendors cookies ka istemal karke tumhari is aur dusri websites par visit ke aadhar par ads dikha sakte hain.</li>
+            <li>Google ki advertising cookie (DART cookie) se tumhe tumhari dilchaspi ke hisaab se ads dikh sakte hain.</li>
+            <li>Tum Google ki Ads Settings mein jaakar personalized ads band kar sakte ho. Third-party vendors ki cookies band karne ke liye aboutads.info par di gayi jaankari bhi dekh sakte ho.</li>
+            <li>Ads dikhane wali companies ko tumhari date of birth ya naam nahi milta, kyunki woh jaankari tumhare browser se bahar jati hi nahi.</li>
+          </ul>
+
+          <h3>Bacchon ki privacy</h3>
+          <p>
+            Ye website jaan-bujh kar 13 saal se kam umar ke bacchon se koi personal
+            jaankari nahi leti — asal mein ye kisi se bhi koi jaankari nahi leti,
+            kyunki sab hisaab browser ke andar hota hai.
+          </p>
+
+          <h3>Policy mein badlav</h3>
+          <p>
+            Agar is policy mein koi badlav hota hai, to woh isi page par update hoga
+            aur upar di gayi “Last updated” date badal jayegi. Website istemal karna
+            jaari rakhne ka matlab hai ki tumhe updated policy manzoor hai.
+          </p>
+
+          <h3>Sawaal ho to</h3>
+          <p>
+            Privacy ko lekar koi sawaal ho to neeche diye gaye Contact hisse se sampark karo.
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= CONTACT ================= -->
+      <section id="contact">
+        <div class="sec-head">
+          <h2>Contact</h2>
+          <span class="tag">sawaal, sujhav, galti — sab chalega</span>
+        </div>
+        <div class="info-grid">
+          <div class="card prose">
+            <h3>Sampark karo</h3>
+            <p>
+              Calculator mein koi galti dikhi, koi naya feature chahiye, ya bas ye batana
+              hai ki page kaisa laga — har message ka swagat hai. Sujhav hi is website ko
+              bakiyon se alag banayenge.
+            </p>
+            <p class="muted">
+              Message bhejte samay ye bata dena ki kis date par hisaab galat laga,
+              taaki galti jaldi pakdi ja sake. Apni asli date of birth bhejna zaroori nahi hai.
+            </p>
+            <div class="contact-note">
+              Contact email yahan jald update hoga. Tab tak ke liye ye page bookmark kar lo —
+              email judte hi yahi dikhega.
+            </div>
+          </div>
+          <div class="card prose">
+            <h3>Jaldi jawab ke liye</h3>
+            <ul>
+              <li><strong>Galti report karna hai?</strong> Kaunsi date daali thi aur kya result aaya, ye likh do.</li>
+              <li><strong>Naya idea hai?</strong> Ek-do line mein bata do ki kya jodna chahiye.</li>
+              <li><strong>Privacy ka sawaal hai?</strong> Pehle upar wali Privacy Policy padh lo — zyadatar jawab wahin mil jayenge.</li>
+            </ul>
+            <p class="muted">Aam taur par kuch dinon ke andar jawab mil jata hai.</p>
+          </div>
+        </div>
+      </section>
+
       <footer>
+        <nav class="footer-nav" aria-label="Website ke page">
+          <a href="#age">Age Calculator</a>
+          <a href="#guide">Age Kaise Calculate Karein</a>
+          <a href="#about">About</a>
+          <a href="#privacy">Privacy Policy</a>
+          <a href="#contact">Contact</a>
+        </nav>
         <p>
           <strong>Numbers ka hisaab:</strong> dil ki dhadkan ~72/minute, saans ~16/minute,
           palak jhapakna jaagte hue ~17/minute, neend roz ~8 ghante, kadam roz ~6,000 —
@@ -471,6 +735,7 @@
           Age, din, hafte, birthday countdown aur milestones exact calendar hisaab se hain.
         </p>
         <p>Chinese zodiac saal ke hisaab se hai; January–February mein paida hue logon ka janwar pichhle saal wala ho sakta hai, kyunki unka naya saal alag din padta hai.</p>
+        <p>© 2026 Age Calculator — Zindagi Ke Numbers. Sab ke liye free.</p>
       </footer>
     </main>
 
